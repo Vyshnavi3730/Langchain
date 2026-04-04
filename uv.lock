@@ -279,6 +279,7 @@ dependencies = [
     { name = "dotenv" },
     { name = "isort" },
     { name = "langchain" },
+    { name = "langchain-core" },
     { name = "langchain-ollama" },
 ]
 
@@ -288,6 +289,7 @@ requires-dist = [
     { name = "dotenv", specifier = ">=0.9.9" },
     { name = "isort", specifier = ">=8.0.1" },
     { name = "langchain", specifier = ">=1.2.14" },
+    { name = "langchain-core", specifier = ">=1.2.24" },
     { name = "langchain-ollama", specifier = ">=1.0.1" },
 ]
 
