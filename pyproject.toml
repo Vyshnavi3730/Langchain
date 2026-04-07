@@ -11,4 +11,5 @@ dependencies = [
     "langchain>=1.2.14",
     "langchain-core>=1.2.24",
     "langchain-ollama>=1.0.1",
+    "langchain-tavily>=0.2.17",
 ]

@@ -1,41 +1,63 @@
+#  using langchain-tavily feature for web search
+
+from typing import Any, Dict, List
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
-import os
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_core.messages import HumanMessage
+from langchain_ollama import ChatOllama
+#from tavily import TavilyClient
+from langchain_tavily import TavilySearch
+from pydantic import Field
+
+
+
+# Load environment variables from .env file
 load_dotenv()
 
-from langchain_core.prompts import PromptTemplate
+class Source(BaseModel):
+    """Schema for a source used by a BaseModel"""
+    url:str=Field(description="url of the source")
 
-from langchain_ollama import OllamaLLM
+class AgentResponse(BaseModel):
+    """schema for a agent to provide response and sources"""
+    answer:str =Field(description="The agent's answer to the query")
+    sources : List[Source]=Field(default_factory=list, description="list of sources used to generate answers")
+
+
+#tavily = TavilyClient()
+
+# @tool
+# def search(query: str) -> Dict[str, Any]:
+#     """Search the web for current information including weather, news, and other real-time data.
+    
+#     Use this tool when you need to find current information that you don't have access to,
+#     such as weather conditions, current events, or any real-time data.
+    
+#     Args:
+#        query: The search query string describing what information to find.
+       
+#     Returns:
+#        The search results as a dictionary containing the requested information.
+#     """
+#     print(f"Searching for: {query}")
+#     #return "Weather is cool today in New York"
+#     return tavily.search(query=query)
+
+
+tavily_tool = TavilySearch(max_results=5)
+#tools = [search]
+tools = [tavily_tool]
+llm = ChatOllama(model="qwen2.5:3b", temperature=0)
+
+agent = create_agent(model = llm, tools=tools, response_format=AgentResponse)
 
 def main():
-    
-    #print("Hello from langchain!")
-
-    Information = """War is an armed conflict between the armed forces of states, or between governmental forces and armed groups that are organized under a certain command structure and have the capacity to sustain military operations, or between such organized groups.
-
-    It is generally characterized by widespread violence, destruction, and mortality, using regular or irregular military forces. War aims typically involve the pursuit of political, economic, or territorial objectives. Warfare refers to the common activities and characteristics of types of war, or of wars in general.[3] Total war is warfare that is not restricted to purely legitimate military targets, and can result in massive civilian or other non-combatant suffering and casualties.
-
-    War has changed in numerous ways over the course of history. Since 1945, great power wars, territorial conquests and war declarations have declined in frequency. However, war in general has not necessarily declined. Civil wars have increased in absolute terms since 1945.[4] Wars have been increasingly regulated by international humanitarian law. Battle deaths and casualties have declined, in part due to advances in military medicine """
-
-
-    Prompt = """Based on {Information} answer the below:
-    1. In which year great power wars has been started?
-    2. What is the aim of war?"""
-
-
-
-    summary_prompt =   PromptTemplate(input_variables = ["Information"],template = Prompt) 
-
-    llm = OllamaLLM(model = "llama2",temparature = 0.5)
-
-    chain = summary_prompt | llm
-    response = chain.invoke(input= {"Information": Information})
+    print("Hello from langchain!")
+    response=agent.invoke({"messages": [HumanMessage(content="search for 3 job postings for  fresher for an ai engineer using langchain in India, Banglore/Bengaluru on linkedin and list their details")]})
     print(response)
- 
+   
 
-
-
-
-
-
-if __name__ == "__main__":
+if __name__ == "_main_":
     main()
